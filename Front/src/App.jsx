@@ -1,5 +1,10 @@
+import {fazerLogin as autenticar} from "./services/authService";
 import { useState } from "react";
 import MoradorDashboard from "./pages/Morador_Perfil/MoradorDashboard";
+import MoradorPerfil from "./pages/Morador_Perfil/MoradorPerfil";
+import MoradorReservas from "./pages/Morador_Perfil/MoradorReservas";
+import MoradorAvisos from "./pages/Morador_Perfil/MoradorAvisos";
+import MoradorLayout from "./components/MoradorLayout";
 import SindicoDashboard from "./pages/Sindico_Perfil/SindicoDashboard";
 import Login from "./pages/Login";
 import Moradores from "./pages/Sindico_Perfil/Moradores";
@@ -86,15 +91,42 @@ async function cadastrarMorador(novoMorador) {
 }
 
 
-  function fazerLogin(tipo) {
-    setTipoUsuario(tipo);
-    setPaginaAtual("inicio");
+  async function fazerLogin({ tipo, email, senha }) {
+  const resposta = await autenticar(email, senha);
+
+  const funcao = resposta?.morador?.funcao;
+
+  const tipoRetornado =
+    funcao === "SINDICO"
+      ? "sindico"
+      : funcao === "COMUM"
+        ? "morador"
+        : null;
+
+  if (!tipoRetornado) {
+    throw new Error("O backend retornou um perfil desconhecido.");
+  }
+
+  if (tipoRetornado !== tipo) {
+    throw new Error(
+      "O perfil selecionado não corresponde à conta informada."
+    );
+  }
+
+  localStorage.setItem("token", resposta.token);
+  localStorage.setItem("refreshToken", resposta.refreshToken);
+
+  setTipoUsuario(tipoRetornado);
+  setPaginaAtual("inicio");
   }
 
 
   function sair() {
-    setTipoUsuario(null);
-    setPaginaAtual("inicio");
+  localStorage.removeItem("token");
+  localStorage.removeItem("refreshToken");
+
+  setTipoUsuario(null);
+  setPaginaAtual("inicio");
   }
 
 
@@ -109,14 +141,43 @@ async function cadastrarMorador(novoMorador) {
 
 
   if (tipoUsuario === "morador") {
+    const propsMorador = {
+      onSair: sair,
+      onNavigate: navegar,
+      paginaAtual,
+    };
 
-    return (
-      <MoradorDashboard
-        onSair={sair}
-        onNavigate={navegar}
-        paginaAtual={paginaAtual}
-      />
-    );
+    if (paginaAtual === "reservas") {
+      return <MoradorReservas {...propsMorador} />;
+    }
+
+    if (paginaAtual === "avisos") {
+      return <MoradorAvisos {...propsMorador} />;
+    }
+
+    if (paginaAtual === "perfil") {
+      return <MoradorPerfil {...propsMorador} />;
+    }
+
+    if (paginaAtual === "ocorrencias" || paginaAtual === "configuracoes") {
+      const titulo = paginaAtual === "ocorrencias" ? "Minhas Ocorrências" : "Configurações";
+
+      return (
+        <MoradorLayout {...propsMorador}>
+          <section className="mor-page-header">
+            <div className="mor-page-title">
+              <div className="mor-page-icon">{paginaAtual === "ocorrencias" ? "⚠" : "⚙"}</div>
+              <div>
+                <h1>{titulo}</h1>
+                <p>Esta tela ainda não está disponível.</p>
+              </div>
+            </div>
+          </section>
+        </MoradorLayout>
+      );
+    }
+
+    return <MoradorDashboard {...propsMorador} />;
 
   }
 

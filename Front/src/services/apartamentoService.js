@@ -1,4 +1,4 @@
-import { request } from "./api";
+import { request } from "./mockApi";
 
 export function listarApartamentos() {
   return request("/api/v1/apartamentos");
@@ -8,6 +8,10 @@ export function listarApartamentos() {
 export function criarApartamento({ bloco, andar, numero }) {
   return request("/api/v1/apartamentos", {
     method: "POST",
-    body: { bloco: Number(bloco), andar: Number(andar), numero: Number(numero) },
+    body: {
+      bloco: Number(bloco),
+      andar: Number(andar),
+      numero: Number(numero),
+    },
   });
 }

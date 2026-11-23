@@ -1,4 +1,4 @@
-import { request } from "./api";
+import { request } from "./mockApi";
 
 export function listarMinhasReservas() {
   return request("/api/v1/reservas/minhas");
