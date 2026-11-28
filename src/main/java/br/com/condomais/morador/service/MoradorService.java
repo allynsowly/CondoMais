@@ -3,6 +3,7 @@ package br.com.condomais.morador.service;
 import br.com.condomais.compartilhado.excecao.EmailJaExisteException;
 import br.com.condomais.compartilhado.excecao.IdNaoEncontradoException;
 import br.com.condomais.compartilhado.excecao.ProibidoException;
+import br.com.condomais.morador.DTOs.AlterarSenhaRequestDTO;
 import br.com.condomais.morador.DTOs.MoradorCreateDTO;
 import br.com.condomais.morador.DTOs.MoradorResponseDTO;
 import br.com.condomais.morador.DTOs.MoradorUpdateDTO;
@@ -10,6 +11,8 @@ import br.com.condomais.morador.enums.FuncaoMoradorEnum;
 import br.com.condomais.morador.mapper.MoradorMapper;
 import br.com.condomais.morador.model.Morador;
 import br.com.condomais.morador.repository.MoradorRepository;
+import br.com.condomais.login.auth.services.RefreshTokenService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +30,8 @@ public class MoradorService {
 
     private final MoradorRepository repository;
     private final MoradorMapper mapper;
+    private final RefreshTokenService refreshTokenService;
+    private final PasswordEncoder passwordEncoder;
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -75,19 +80,30 @@ public class MoradorService {
     public MoradorResponseDTO atualizarEu(Morador moradorAutenticado, MoradorUpdateDTO request) {
         Morador morador = buscarEntidadePorId(moradorAutenticado.getId());
 
-        if (!request.getEmail().equals(morador.getEmail()) && repository.existePorEmail(request.getEmail())) {
+        if (
+            request.getEmail() != null
+            && !request.getEmail().equals(morador.getEmail()) 
+            && repository.existePorEmail(request.getEmail())
+        ) {
+
             throw new EmailJaExisteException(request.getEmail());
         }
 
-        morador.setNome(request.getNome());
-        morador.setEmail(request.getEmail());
-        morador.setSenha(request.getSenha());
-        morador.setTelefone(request.getTelefone());
-        morador.setApartamento(request.getApartamento());
-        repository.save(morador);
-        repository.flush();
-        entityManager.refresh(morador);
+        mapper.updateEntityFromDto(request, morador);
+        
         return mapper.toResponseDto(morador);
+    }
+
+    @Transactional
+    public void alterarSenha(Long moradorId, AlterarSenhaRequestDTO request) {
+        Morador morador = buscarEntidadePorId(moradorId);
+
+        if (!passwordEncoder.matches(request.getSenhaAtual(), morador.getSenha())) {
+            throw new ProibidoException("Senha atual incorreta.");
+        }
+
+        morador.setSenha(passwordEncoder.encode(request.getNovaSenha()));
+        refreshTokenService.revogarTodos(moradorId);
     }
 
     @Transactional

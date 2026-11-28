@@ -12,8 +12,6 @@ public class MoradorUpdateDTO {
     @Email 
     private String email;
 
-    private String senha;
-
     private String telefone;
 
     private Apartamento apartamento;

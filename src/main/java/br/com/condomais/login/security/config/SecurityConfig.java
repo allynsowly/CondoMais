@@ -74,16 +74,23 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value("${app.cors.allowed-origins}") List<String> origins) {
+        
+        @Value("${app.cors.allowed-origins}") List<String> origins) {
+        
         CorsConfiguration config = new CorsConfiguration();
+        
         config.setAllowedOrigins(origins);
+        
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+        
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        
         config.setAllowCredentials(false);   // Bearer em header, sem cookies
+        
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
-}
+    }
 }

@@ -3,6 +3,7 @@ package br.com.condomais.morador.controller;
 import br.com.condomais.login.security.details.MoradorDetailsImpl;
 import br.com.condomais.morador.DTOs.MoradorResponseDTO;
 import br.com.condomais.morador.DTOs.MoradorUpdateDTO;
+import br.com.condomais.morador.DTOs.AlterarSenhaRequestDTO;
 import br.com.condomais.morador.service.MoradorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,5 +47,14 @@ public class MoradorController {
     public ResponseEntity<MoradorResponseDTO> atualizar(@Valid @RequestBody MoradorUpdateDTO request, @AuthenticationPrincipal MoradorDetailsImpl moradorDetails) {
         MoradorResponseDTO response = service.atualizarEu(moradorDetails.getMorador(), request);
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/eu/senha")
+    public ResponseEntity<Void> alterarSenha(
+        @Valid @RequestBody AlterarSenhaRequestDTO request,
+        @AuthenticationPrincipal MoradorDetailsImpl moradorDetails
+    ) {
+        service.alterarSenha(moradorDetails.getMorador().getId(), request);
+        return ResponseEntity.noContent().build();
     }
 }
