@@ -1,20 +1,18 @@
 package br.com.condomais.apartamento.DTOs;
 
-import java.util.List;
-
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
-import br.com.condomais.morador.model.Morador;
-
-@Data 
+@Data
 public class ApartamentoUpdateDTO {
-    
-    private int numero;
 
-    private int andar;
+    @Positive
+    private Integer numero;
 
-    private int bloco;
+    @Positive
+    private Integer bloco;
 
-    private List<Morador> moradores;
-
+    @PositiveOrZero
+    private Integer andar;
 }

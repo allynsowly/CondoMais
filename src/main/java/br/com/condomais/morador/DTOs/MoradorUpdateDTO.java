@@ -1,18 +1,19 @@
 package br.com.condomais.morador.DTOs;
 
-import br.com.condomais.apartamento.model.Apartamento;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Data 
+@Data
 public class MoradorUpdateDTO {
-    
+
+    @Size(min = 2, max = 120)
     private String nome;
 
-    @Email 
+    @Email
     private String email;
 
     private String telefone;
 
-    private Apartamento apartamento;
+    private Long apartamentoId;
 }

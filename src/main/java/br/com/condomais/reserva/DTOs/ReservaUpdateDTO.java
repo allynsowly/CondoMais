@@ -3,18 +3,16 @@ package br.com.condomais.reserva.DTOs;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-import br.com.condomais.areacomum.model.AreaComum;
-import br.com.condomais.morador.model.Morador;
 import br.com.condomais.reserva.enums.ReservaStatusEnum;
+import jakarta.validation.constraints.FutureOrPresent;
 import lombok.Data;
 
-@Data 
+@Data
 public class ReservaUpdateDTO {
-    
-    private AreaComum areaComum;
 
-    private Morador Morador;
+    private Long areaComumId;
 
+    @FutureOrPresent
     private LocalDate data;
 
     private LocalTime horario;

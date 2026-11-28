@@ -1,29 +1,19 @@
 package br.com.condomais.aviso.DTOs;
 
-import java.time.LocalDate;
-
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import br.com.condomais.morador.model.Morador;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-
-@Data 
+@Data
 public class AvisoCreateDTO {
-    
+
     @NotBlank
     @Size(max = 40)
     private String titulo;
 
     @NotBlank
-    @Size(max = 500) 
+    @Size(max = 500)
     private String corpo;
 
-    @NotNull 
-    private LocalDate dataPublicacao;
-
-    @NotNull  
-    private Morador autor;
-
+    // autor vem do token; dataPublicacao é definida no service
 }

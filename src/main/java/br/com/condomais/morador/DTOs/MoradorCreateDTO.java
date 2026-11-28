@@ -1,6 +1,5 @@
 package br.com.condomais.morador.DTOs;
 
-import br.com.condomais.apartamento.model.Apartamento;
 import br.com.condomais.morador.enums.FuncaoMoradorEnum;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -9,22 +8,22 @@ import lombok.Data;
 
 @Data
 public class MoradorCreateDTO {
-    
-    @NotBlank 
+
+    @NotBlank
     private String nome;
 
-    @NotNull 
+    @NotNull
     private FuncaoMoradorEnum funcao;
 
-    @Email 
-    @NotBlank 
+    @NotBlank
+    @Email
     private String email;
 
-    @NotBlank 
+    @NotBlank
     private String senha;
 
     private String telefone;
 
-    private Apartamento apartamento;
-
+    // opcional: o cadastro público ainda não informa apartamento
+    private Long apartamentoId;
 }
