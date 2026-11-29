@@ -15,8 +15,6 @@ function Sidebar({ tipo, onSair, onNavigate, paginaAtual }) {
     { icone: "▥", nome: "Unidades", pagina: "unidades" },
     { icone: "▣", nome: "Reservas", pagina: "reservas" },
     { icone: "⚠", nome: "Ocorrências", pagina: "ocorrencias" },
-    { icone: "⚑", nome: "Avisos e Comunicados", pagina: "avisos" },
-    { icone: "▤", nome: "Relatórios", pagina: "relatorios" },
     { icone: "⚙", nome: "Configurações", pagina: "configuracoes" }
   ];
 
