@@ -8,6 +8,7 @@ import br.com.condomais.compartilhado.excecao.HorarioInvalidoException;
 import br.com.condomais.compartilhado.excecao.IdNaoEncontradoException;
 import br.com.condomais.compartilhado.excecao.ProibidoException;
 import br.com.condomais.compartilhado.excecao.RefreshTokenInvalidoException;
+import br.com.condomais.compartilhado.excecao.RequisicaoInvalidaException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -84,6 +85,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HorarioInvalidoException.class)
     public ResponseEntity<ErrorResponseDto> horarioInvalido(HorarioInvalidoException e) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                e.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ResponseEntity<ErrorResponseDto> requisicaoInvalida(RequisicaoInvalidaException e) {
         ErrorResponseDto error = new ErrorResponseDto(
                 LocalDateTime.now(),
                 HttpStatus.BAD_REQUEST.value(),

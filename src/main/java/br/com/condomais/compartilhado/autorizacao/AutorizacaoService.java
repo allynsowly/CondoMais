@@ -21,7 +21,7 @@ public class AutorizacaoService {
     public void exigirDonoOuSindico(Morador autenticado, Long donoId) {
         boolean dono = donoId != null && donoId.equals(autenticado.getId());
         if (!dono && !ehSindico(autenticado)) {
-            throw new ProibidoException("Você só pode alterar ou excluir recursos que pertencem a você.");
+            throw new ProibidoException("Você só pode acessar ou alterar recursos que pertencem a você.");
         }
     }
 }

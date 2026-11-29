@@ -14,6 +14,7 @@ import br.com.condomais.morador.DTOs.MoradorUpdateDTO;
 import br.com.condomais.morador.mapper.MoradorMapper;
 import br.com.condomais.morador.model.Morador;
 import br.com.condomais.morador.repository.MoradorRepository;
+import br.com.condomais.ocorrencia.repository.OcorrenciaRepository;
 import br.com.condomais.reserva.repository.ReservaRepository;
 import br.com.condomais.aviso.repository.AvisoRepository;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,7 @@ public class MoradorService {
     private final AutorizacaoService autorizacao;
     private final ReservaRepository reservaRepository;
     private final AvisoRepository avisoRepository;
+    private final OcorrenciaRepository ocorrenciaRepository;
 
     @Transactional(readOnly = true)
     public List<MoradorResponseDTO> listarTudo(Morador moradorAutenticado) {
@@ -109,8 +111,9 @@ public class MoradorService {
         reservaRepository.cancelarNaoRealizadasDoMorador(id, agora.toLocalDate(), agora.toLocalTime());
         reservaRepository.desvincularMorador(id);
         avisoRepository.desvincularAutor(id);
+        ocorrenciaRepository.desvincularMorador(id);
+        ocorrenciaRepository.desvincularResponsavel(id);
         refreshTokenService.excluirTodos(id);
-
 
         repository.delete(morador);
         log.info("Morador de ID {} deletado", id);
