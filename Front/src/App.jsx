@@ -1,4 +1,4 @@
-import {fazerLogin as autenticar} from "./services/authService";
+//import {fazerLogin as autenticar} from "./services/authService";
 import { useState } from "react";
 import MoradorDashboard from "./pages/Morador_Perfil/MoradorDashboard";
 import MoradorPerfil from "./pages/Morador_Perfil/MoradorPerfil";
@@ -90,8 +90,11 @@ async function cadastrarMorador(novoMorador) {
   ]);
 }
 
-
-  async function fazerLogin({ tipo, email, senha }) {
+function fazerLogin(tipo) {
+  setTipoUsuario(tipo);
+  setPaginaAtual("inicio");
+}
+  /*async function fazerLogin({ tipo, email, senha }) {
   const resposta = await autenticar(email, senha);
 
   const funcao = resposta?.morador?.funcao;
@@ -118,7 +121,7 @@ async function cadastrarMorador(novoMorador) {
 
   setTipoUsuario(tipoRetornado);
   setPaginaAtual("inicio");
-  }
+  }*/
 
 
   function sair() {
