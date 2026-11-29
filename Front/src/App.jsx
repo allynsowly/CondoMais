@@ -11,6 +11,7 @@ import Moradores from "./pages/Sindico_Perfil/Moradores";
 import Unidades from "./pages/Sindico_Perfil/Unidades";
 import Reservas from "./pages/Sindico_Perfil/Reservas";
 import Ocorrencias from "./pages/Sindico_Perfil/Ocorrencias";
+import Configuracoes from "./pages/Sindico_Perfil/Configuracoes";
 import "./App.css";
 
 function App() {
@@ -233,7 +234,15 @@ function fazerLogin(tipo) {
     );
   }
 
-
+  if (paginaAtual === "configuracoes") {
+    return (
+      <Configuracoes
+        onSair={sair}
+        onNavigate={navegar}
+        paginaAtual={paginaAtual}
+      />
+    );
+  }
 
   return (
     <SindicoDashboard
