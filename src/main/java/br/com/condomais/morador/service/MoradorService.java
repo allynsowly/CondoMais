@@ -1,22 +1,22 @@
 package br.com.condomais.morador.service;
 
+import br.com.condomais.apartamento.model.Apartamento;
+import br.com.condomais.apartamento.repository.ApartamentoRepository;
+import br.com.condomais.compartilhado.autorizacao.AutorizacaoService;
 import br.com.condomais.compartilhado.excecao.EmailJaExisteException;
 import br.com.condomais.compartilhado.excecao.IdNaoEncontradoException;
 import br.com.condomais.compartilhado.excecao.ProibidoException;
-import br.com.condomais.morador.DTOs.AlterarSenhaRequestDTO;
+import br.com.condomais.login.auth.DTOs.AlterarSenhaRequestDTO;
+import br.com.condomais.login.auth.services.RefreshTokenService;
 import br.com.condomais.morador.DTOs.MoradorCreateDTO;
 import br.com.condomais.morador.DTOs.MoradorResponseDTO;
 import br.com.condomais.morador.DTOs.MoradorUpdateDTO;
-import br.com.condomais.morador.enums.FuncaoMoradorEnum;
 import br.com.condomais.morador.mapper.MoradorMapper;
 import br.com.condomais.morador.model.Morador;
 import br.com.condomais.morador.repository.MoradorRepository;
-import br.com.condomais.login.auth.services.RefreshTokenService;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,18 +30,20 @@ public class MoradorService {
 
     private final MoradorRepository repository;
     private final MoradorMapper mapper;
-    private final RefreshTokenService refreshTokenService;
+    private final ApartamentoRepository apartamentoRepository;
     private final PasswordEncoder passwordEncoder;
-    @PersistenceContext
-    private EntityManager entityManager;
+    private final RefreshTokenService refreshTokenService;
+    private final AutorizacaoService autorizacao;
 
     @Transactional(readOnly = true)
-    public List<MoradorResponseDTO> listarTudo() {
+    public List<MoradorResponseDTO> listarTudo(Morador moradorAutenticado) {
+        autorizacao.exigirSindico(moradorAutenticado);
         log.debug("Listando todos os moradores");
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResponseDto)
-                .toList();
+        return repository
+                    .findAll()
+                    .stream()
+                    .map(mapper::toResponseDto)
+                    .toList();
     }
 
     @Transactional(readOnly = true)
@@ -50,48 +52,34 @@ public class MoradorService {
         return mapper.toResponseDto(buscarEntidadePorId(id));
     }
 
+    @Transactional(readOnly = true)
     public MoradorResponseDTO buscarPorIdComoSindico(Long id, Morador moradorAutenticado) {
-        if (moradorAutenticado.getFuncao() != FuncaoMoradorEnum.SINDICO) {
-            throw new ProibidoException("Apenas o síndico pode executar esse comando.");
-        }
-
-        Morador moradorEncontrado = buscarEntidadePorId(id);
-
-        return mapper.toResponseDto(moradorEncontrado);
+        autorizacao.exigirSindico(moradorAutenticado);
+        return mapper.toResponseDto(buscarEntidadePorId(id));
     }
 
+    // Chamado pelo AuthService.cadastrar (sem controller próprio)
     @Transactional
     public MoradorResponseDTO criar(MoradorCreateDTO dto) {
         Morador morador = mapper.toEntity(dto);
+        if (dto.getApartamentoId() != null) {
+            morador.setApartamento(buscarApartamento(dto.getApartamentoId()));
+        }
+
         Morador salvo = repository.save(morador);
         log.info("Morador criado com ID {}", salvo.getId());
         return mapper.toResponseDto(salvo);
     }
 
     @Transactional
-    public MoradorResponseDTO atualizar(Long id, MoradorUpdateDTO dto) {
-        Morador morador = buscarEntidadePorId(id);
-        mapper.updateEntityFromDto(dto, morador);
-        log.info("Morador de ID {} atualizado", id);
-        return mapper.toResponseDto(morador);
+    public MoradorResponseDTO atualizar(Long id, MoradorUpdateDTO dto, Morador moradorAutenticado) {
+        autorizacao.exigirDonoOuSindico(moradorAutenticado, id);
+        return aplicarAtualizacao(buscarEntidadePorId(id), dto);
     }
 
     @Transactional
     public MoradorResponseDTO atualizarEu(Morador moradorAutenticado, MoradorUpdateDTO request) {
-        Morador morador = buscarEntidadePorId(moradorAutenticado.getId());
-
-        if (
-            request.getEmail() != null
-            && !request.getEmail().equals(morador.getEmail()) 
-            && repository.existePorEmail(request.getEmail())
-        ) {
-
-            throw new EmailJaExisteException(request.getEmail());
-        }
-
-        mapper.updateEntityFromDto(request, morador);
-        
-        return mapper.toResponseDto(morador);
+        return aplicarAtualizacao(buscarEntidadePorId(moradorAutenticado.getId()), request);
     }
 
     @Transactional
@@ -107,10 +95,37 @@ public class MoradorService {
     }
 
     @Transactional
-    public void deletar(Long id) {
+    public void deletar(Long id, Morador moradorAutenticado) {
+        autorizacao.exigirDonoOuSindico(moradorAutenticado, id);
+
         Morador morador = buscarEntidadePorId(id);
         repository.delete(morador);
         log.info("Morador de ID {} deletado", id);
+    }
+
+    private MoradorResponseDTO aplicarAtualizacao(Morador morador, MoradorUpdateDTO dto) {
+        if (dto.getEmail() != null
+                && !dto.getEmail().equals(morador.getEmail())
+                && repository.existePorEmail(dto.getEmail())) {
+            throw new EmailJaExisteException(dto.getEmail());
+        }
+
+        mapper.updateEntityFromDto(dto, morador);
+        if (dto.getApartamentoId() != null) {
+            morador.setApartamento(buscarApartamento(dto.getApartamentoId()));
+        }
+
+        log.info("Morador de ID {} atualizado", morador.getId());
+        return mapper.toResponseDto(morador);
+    }
+
+    private Apartamento buscarApartamento(Long id) {
+        return apartamentoRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("Não foi encontrado apartamento de ID {}", id);
+                    return new IdNaoEncontradoException(
+                            "Apartamento de ID " + id + " não foi encontrado");
+                });
     }
 
     private Morador buscarEntidadePorId(Long id) {
@@ -125,7 +140,7 @@ public class MoradorService {
     public Optional<Morador> acharPorEmail(String email) {
         return repository.acharPorEmail(email);
     }
-    
+
     public Boolean existePorEmail(String email) {
         return repository.existePorEmail(email);
     }

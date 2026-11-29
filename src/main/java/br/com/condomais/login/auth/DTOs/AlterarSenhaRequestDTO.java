@@ -1,4 +1,4 @@
-package br.com.condomais.morador.DTOs;
+package br.com.condomais.login.auth.DTOs;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
