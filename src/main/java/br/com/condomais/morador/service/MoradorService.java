@@ -14,12 +14,15 @@ import br.com.condomais.morador.DTOs.MoradorUpdateDTO;
 import br.com.condomais.morador.mapper.MoradorMapper;
 import br.com.condomais.morador.model.Morador;
 import br.com.condomais.morador.repository.MoradorRepository;
+import br.com.condomais.reserva.repository.ReservaRepository;
+import br.com.condomais.aviso.repository.AvisoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +37,8 @@ public class MoradorService {
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
     private final AutorizacaoService autorizacao;
+    private final ReservaRepository reservaRepository;
+    private final AvisoRepository avisoRepository;
 
     @Transactional(readOnly = true)
     public List<MoradorResponseDTO> listarTudo(Morador moradorAutenticado) {
@@ -99,6 +104,13 @@ public class MoradorService {
         autorizacao.exigirDonoOuSindico(moradorAutenticado, id);
 
         Morador morador = buscarEntidadePorId(id);
+
+        LocalDateTime agora = LocalDateTime.now();
+        reservaRepository.cancelarNaoRealizadasDoMorador(id, agora.toLocalDate(), agora.toLocalTime());
+        reservaRepository.desvincularMorador(id);
+        avisoRepository.desvincularAutor(id);
+        refreshTokenService.excluirTodos(id);
+
         repository.delete(morador);
         log.info("Morador de ID {} deletado", id);
     }

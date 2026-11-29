@@ -6,4 +6,6 @@ import br.com.condomais.apartamento.model.Apartamento;
 
 public interface ApartamentoRepository extends JpaRepository<Apartamento, Long>{
     
+    boolean existsByApartamentoId(Long apartamentoId);
+
 }

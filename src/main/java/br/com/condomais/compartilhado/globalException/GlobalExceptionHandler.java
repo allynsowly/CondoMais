@@ -1,6 +1,7 @@
 package br.com.condomais.compartilhado.globalException;
 
 import br.com.condomais.compartilhado.DTO.ErrorResponseDto;
+import br.com.condomais.compartilhado.excecao.ConflitoException;
 import br.com.condomais.compartilhado.excecao.EmailJaExisteException;
 import br.com.condomais.compartilhado.excecao.IdNaoEncontradoException;
 import br.com.condomais.compartilhado.excecao.ProibidoException;
@@ -53,6 +54,19 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<ErrorResponseDto> conflito(ConflitoException e) {
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                e.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(RefreshTokenInvalidoException.class)

@@ -13,4 +13,6 @@ public interface MoradorRepository extends JpaRepository<Morador, Long>{
 
     @Query 
     Boolean existePorEmail(String email);
+
+    boolean existsByApartamentoId(Long apartamentoId);
 }

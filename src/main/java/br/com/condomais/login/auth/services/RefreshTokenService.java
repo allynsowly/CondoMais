@@ -51,6 +51,11 @@ public class RefreshTokenService {
     }
 
     @Transactional
+    public void excluirTodos(Long moradorId) {
+        refreshTokenRepository.excluirTodosDoMorador(moradorId);
+    }
+
+    @Transactional
     public RotacaoRefreshToken rotate(String rawToken) {
         RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(hashToken(rawToken))
                 .orElseThrow(RefreshTokenInvalidoException::new);
