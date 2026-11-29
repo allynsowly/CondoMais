@@ -75,7 +75,7 @@ public class MoradorService {
     public MoradorResponseDTO atualizarEu(Morador moradorAutenticado, MoradorUpdateDTO request) {
         Morador morador = buscarEntidadePorId(moradorAutenticado.getId());
 
-        if (!request.getEmail().equals(morador.getEmail()) && repository.existePorEmail(request.getEmail())) {
+        if (!request.getEmail().equals(morador.getEmail()) && repository.existsByEmail(request.getEmail())) {
             throw new EmailJaExisteException(request.getEmail());
         }
 
@@ -107,10 +107,10 @@ public class MoradorService {
     }
 
     public Optional<Morador> acharPorEmail(String email) {
-        return repository.acharPorEmail(email);
+        return repository.findByEmail(email);
     }
     
     public Boolean existePorEmail(String email) {
-        return repository.existePorEmail(email);
+        return repository.existsByEmail(email);
     }
 }
