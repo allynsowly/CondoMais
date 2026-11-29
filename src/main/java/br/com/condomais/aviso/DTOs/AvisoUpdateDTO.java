@@ -1,22 +1,14 @@
 package br.com.condomais.aviso.DTOs;
 
-import java.time.LocalDate;
-
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import br.com.condomais.morador.model.Morador;
-import jakarta.validation.constraints.Size;
-
-@Data 
+@Data
 public class AvisoUpdateDTO {
-     
-    @Size(max = 40)
+
+    @Size(min = 1, max = 40)
     private String titulo;
- 
-    @Size(max = 500)
+
+    @Size(min = 1, max = 500)
     private String corpo;
-
-    private LocalDate dataPublicacao;
-
-    private Morador autor;
 }
