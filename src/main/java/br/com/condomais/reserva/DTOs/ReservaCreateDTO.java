@@ -18,7 +18,10 @@ public class ReservaCreateDTO {
     private LocalDate data;
 
     @NotNull
-    private LocalTime horario;
+    private LocalTime horarioInicio;
+
+    @NotNull
+    private LocalTime horarioFim;
 
     // morador vem do token; status inicial (MARCADA) é definido no service
 }

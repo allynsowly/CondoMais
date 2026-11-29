@@ -2,7 +2,9 @@ package br.com.condomais.compartilhado.globalException;
 
 import br.com.condomais.compartilhado.DTO.ErrorResponseDto;
 import br.com.condomais.compartilhado.excecao.ConflitoException;
+import br.com.condomais.compartilhado.excecao.ConflitoReservaException;
 import br.com.condomais.compartilhado.excecao.EmailJaExisteException;
+import br.com.condomais.compartilhado.excecao.HorarioInvalidoException;
 import br.com.condomais.compartilhado.excecao.IdNaoEncontradoException;
 import br.com.condomais.compartilhado.excecao.ProibidoException;
 import br.com.condomais.compartilhado.excecao.RefreshTokenInvalidoException;
@@ -67,6 +69,28 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(ConflitoReservaException.class)
+    public ResponseEntity<ErrorResponseDto> conflitoReserva(ConflitoReservaException e) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                e.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(HorarioInvalidoException.class)
+    public ResponseEntity<ErrorResponseDto> horarioInvalido(HorarioInvalidoException e) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                e.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
     @ExceptionHandler(RefreshTokenInvalidoException.class)

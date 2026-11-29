@@ -39,8 +39,11 @@ public class Reserva {
     @Column(name = "Data")
     private LocalDate data;
 
-    @Column(name = "Horário")
-    private LocalTime horario;
+    @Column(name = "Horário_Início")
+    private LocalTime horarioInicio;
+
+    @Column(name = "Horário_Fim")
+    private LocalTime horarioFim;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "Status")

@@ -15,6 +15,7 @@ public class ReservaResponseDTO {
     private AreaComumInfoDTO areaComum;
     private MoradorInfoDTO morador;
     private LocalDate data;
-    private LocalTime horario;
+    private LocalTime horarioInicio;
+    private LocalTime horarioFim;
     private ReservaStatusEnum status;
 }

@@ -111,6 +111,7 @@ public class MoradorService {
         avisoRepository.desvincularAutor(id);
         refreshTokenService.excluirTodos(id);
 
+
         repository.delete(morador);
         log.info("Morador de ID {} deletado", id);
     }
