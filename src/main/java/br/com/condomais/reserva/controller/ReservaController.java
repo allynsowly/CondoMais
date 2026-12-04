@@ -1,5 +1,6 @@
 package br.com.condomais.reserva.controller;
 
+import br.com.condomais.login.security.details.MoradorDetailsImpl;
 import br.com.condomais.reserva.DTOs.ReservaCreateDTO;
 import br.com.condomais.reserva.DTOs.ReservaResponseDTO;
 import br.com.condomais.reserva.DTOs.ReservaUpdateDTO;
@@ -8,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,18 +32,23 @@ public class ReservaController {
     }
 
     @PostMapping
-    public ResponseEntity<ReservaResponseDTO> criar(@RequestBody @Valid ReservaCreateDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(dto));
+    public ResponseEntity<ReservaResponseDTO> criar(@RequestBody @Valid ReservaCreateDTO dto,
+                                                    @AuthenticationPrincipal MoradorDetailsImpl moradorDetails) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(dto, moradorDetails.getMorador()));
     }
 
+
     @PatchMapping("/{id}")
-    public ResponseEntity<ReservaResponseDTO> atualizar(@PathVariable Long id, @RequestBody @Valid ReservaUpdateDTO dto) {
-        return ResponseEntity.status(HttpStatus.OK).body(service.atualizar(id, dto));
+    public ResponseEntity<ReservaResponseDTO> atualizar(@PathVariable Long id,
+                                                        @RequestBody @Valid ReservaUpdateDTO dto,
+                                                        @AuthenticationPrincipal MoradorDetailsImpl moradorDetails) {
+        return ResponseEntity.ok(service.atualizar(id, dto, moradorDetails.getMorador()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar( @PathVariable Long id) {
-        service.deletar(id);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    public ResponseEntity<Void> deletar(@PathVariable Long id,
+                                        @AuthenticationPrincipal MoradorDetailsImpl moradorDetails) {
+        service.deletar(id, moradorDetails.getMorador());
+        return ResponseEntity.noContent().build();
     }
 }

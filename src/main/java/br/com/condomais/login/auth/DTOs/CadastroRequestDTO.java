@@ -26,5 +26,8 @@ public class CadastroRequestDTO {
     @NotNull 
     private FuncaoMoradorEnum funcao = FuncaoMoradorEnum.COMUM;
 
-    // TODO: Verificar como adicionar Apartamento nesse DTO
+    // Vincular um morador a um apartamento após cadastro
+    // é feito em PATCH /MORADORES/EU ou pelo síndico
+    // Isso previne que qualquer novo registrado
+    // crie uma nova unidade, hipotética ou real.
 }

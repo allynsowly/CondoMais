@@ -4,16 +4,21 @@ import java.time.LocalTime;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Data 
+@Data
 public class AreaComumCreateDTO {
- 
-    @NotBlank 
+
+    @NotBlank
+    @Size(max = 40)
     private String nome;
 
-    private int capacidade;
+    @NotNull
+    @Positive
+    private Integer capacidade;
 
-    @NotNull  
-    private LocalTime horarioFucionamento;
+    @NotNull
+    private LocalTime horarioFuncionamento;
 }
