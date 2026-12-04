@@ -9,10 +9,10 @@ import java.util.Optional;
 
 public interface MoradorRepository extends JpaRepository<Morador, Long>{
    @Query 
-    Optional<Morador> acharPorEmail(String email);
+    Optional<Morador> findByEmail(String email);
 
     @Query 
-    Boolean existePorEmail(String email);
+    Boolean existsByEmail(String email);
 
     boolean existsByApartamentoId(Long apartamentoId);
 }
