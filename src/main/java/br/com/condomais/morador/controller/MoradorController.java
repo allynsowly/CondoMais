@@ -57,4 +57,29 @@ public class MoradorController {
         service.alterarSenha(moradorDetails.getMorador().getId(), request);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<MoradorResponseDTO> atualizarMorador(
+            @PathVariable Long id,
+            @Valid @RequestBody MoradorUpdateDTO request,
+            @AuthenticationPrincipal MoradorDetailsImpl moradorDetails) {
+
+        MoradorResponseDTO resposta = service.atualizar(
+                id,
+                request,
+                moradorDetails.getMorador()
+        );
+
+        return ResponseEntity.ok(resposta);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarMorador(
+            @PathVariable Long id,
+            @AuthenticationPrincipal MoradorDetailsImpl moradorDetails) {
+
+        service.deletar(id, moradorDetails.getMorador());
+
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -6,7 +6,14 @@ import { useState } from "react";
 import NovaUnidadeModal from "./NovaUnidadeModal";
 
 
-function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorador, cadastrarUnidade }) {
+function Moradores({
+  onSair,
+  onNavigate,
+  paginaAtual,
+  moradores,
+  cadastrarMorador,
+  cadastrarUnidade
+}) {
 
   const [modalAberto, setModalAberto] = useState(false);
   const [modalAbertoUnidades, setModalAbertoUnidades] = useState(false);
@@ -69,7 +76,7 @@ function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorado
 
               <div className="summary-info">
                 <span>Total de Moradores</span>
-                <strong>248</strong>
+                <strong>{moradores.length}</strong>
                 <small>Em todas as unidades</small>
               </div>
 
@@ -136,6 +143,7 @@ function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorado
               </div>
 
 
+
               {/* FILTROS */}
 
               <div className="residents-filters">
@@ -191,11 +199,9 @@ function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorado
                       </th>
 
                       <th>Nome</th>
+                      <th>Função</th>
                       <th>Unidade</th>
-                      <th>CPF</th>
-                      <th>E-mail</th>
                       <th>Telefone</th>
-                      <th>Status</th>
                       <th>Ações</th>
 
                     </tr>
@@ -205,87 +211,57 @@ function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorado
 
                   <tbody>
 
-                    {moradores.map((morador, index) => (
+                    
+{moradores.map((morador, index) => (
+  <tr key={morador.id}>
+    <td>
+      <input type="checkbox" />
+    </td>
 
-                      <tr key={index}>
+    <td>
+      <div className="resident-name">
+        <div className={`resident-avatar avatar-${index}`}>
+          👤
+        </div>
 
-                        <td>
-                          <input type="checkbox" />
-                        </td>
+        <span>{morador.nome}</span>
+      </div>
+    </td>
 
+    <td>
+      {morador.funcao === "SINDICO"
+        ? "Síndico"
+        : "Morador"}
+    </td>
 
-                        <td>
+    <td>
+      {morador.apartamento
+        ? "Unidade vinculada"
+        : "Sem unidade"}
+    </td>
 
-                          <div className="resident-name">
+    <td>
+      {morador.telefone || "Não informado"}
+    </td>
 
-                            <div className={`resident-avatar avatar-${index}`}>
-                              {morador.avatar}
-                            </div>
+    <td>
+      <div className="resident-actions">
+        <button title="Visualizar">
+          ◉
+        </button>
 
-                            <span>
-                              {morador.nome}
-                            </span>
+        <button title="Editar">
+          ✎
+        </button>
 
-                          </div>
+        <button title="Mais opções">
+          ⋯
+        </button>
+      </div>
+    </td>
+  </tr>
+))}
 
-                        </td>
-
-
-                        <td>
-                          {morador.unidade}
-                        </td>
-
-                        <td>
-                          {morador.cpf}
-                        </td>
-
-                        <td>
-                          {morador.email}
-                        </td>
-
-                        <td>
-                          {morador.telefone}
-                        </td>
-
-
-                        <td>
-
-                          <span
-                            className={
-                              morador.status === "Ativo"
-                                ? "resident-status active"
-                                : "resident-status inactive"
-                            }
-                          >
-                            {morador.status}
-                          </span>
-
-                        </td>
-
-
-                        <td>
-
-                          <div className="resident-actions">
-
-                            <button title="Visualizar">
-                              ◉
-                            </button>
-
-                            <button title="Editar">
-                              ✎
-                            </button>
-
-                            <button title="Mais opções">
-                              ⋯
-                            </button>
-
-                          </div>
-
-                        </td>
-
-                      </tr>
-
-                    ))}
 
                   </tbody>
 
@@ -299,7 +275,7 @@ function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorado
               <div className="residents-footer">
 
                 <span>
-                  Mostrando 10 de 248 moradores
+                  Mostrando {moradores.length} moradores
                 </span>
 
 
