@@ -1,3 +1,6 @@
+
+const API_URL = "http://localhost:8080";
+
 const dadosMock = {
   "/api/v1/avisos": [
     {
@@ -13,6 +16,7 @@ const dadosMock = {
       dataPublicacao: "2026-10-09",
     },
   ],
+
   "/api/v1/reservas/minhas": [
     {
       id: 1,
@@ -29,6 +33,7 @@ const dadosMock = {
       status: "MARCADA",
     },
   ],
+
   "/api/v1/moradores/eu": {
     nome: "Morador",
     email: "morador@condominio.com",
@@ -39,14 +44,26 @@ const dadosMock = {
       numero: "101",
     },
   },
+
   "/api/v1/apartamentos": [
     { id: 1, bloco: "A", numero: "101" },
     { id: 2, bloco: "A", numero: "102" },
     { id: 3, bloco: "B", numero: "201" },
   ],
+
   "/api/v1/area-comum": [
-    { id: 1, nome: "Salão de Festas", capacidade: 70, horarioFuncionamento: "08:00" },
-    { id: 2, nome: "Churrasqueira", capacidade: 20, horarioFuncionamento: "09:00" },
+    {
+      id: 1,
+      nome: "Salão de Festas",
+      capacidade: 70,
+      horarioFuncionamento: "08:00",
+    },
+    {
+      id: 2,
+      nome: "Churrasqueira",
+      capacidade: 20,
+      horarioFuncionamento: "09:00",
+    },
   ],
 };
 
@@ -55,36 +72,80 @@ function normalizarUrl(url) {
   return basePath;
 }
 
-export function request(url, options = {}) {
+export async function request(url, options = {}) {
   const baseUrl = normalizarUrl(url);
-  const { method = "GET", params = {}, body } = options;
+
+  const {
+    method = "GET",
+    params = {},
+    body,
+    headers = {},
+    auth = true,
+  } = options;
 
   const query = new URLSearchParams(params);
-  const chave = `${baseUrl}${query.toString() ? `?${query.toString()}` : ""}`;
 
+  const urlCompleta = `${baseUrl}${
+    query.toString() ? `?${query.toString()}` : ""
+  }`;
+
+  // LISTAGEM REAL DE MORADORES
+  if (baseUrl === "/api/v1/moradores" && method === "GET") {
+    const cabecalhos = { ...headers };
+
+    if (auth) {
+      const token = localStorage.getItem("token");
+
+      if (token) {
+        cabecalhos.Authorization = `Bearer ${token}`;
+      }
+    }
+
+    const resposta = await fetch(`${API_URL}${urlCompleta}`, {
+      method,
+      headers: cabecalhos,
+    });
+
+    const texto = await resposta.text();
+    const dados = texto ? JSON.parse(texto) : null;
+
+    if (!resposta.ok) {
+      throw new Error(
+        dados?.mensagem ||
+          dados?.message ||
+          dados?.erro ||
+          dados?.error ||
+          `Erro na requisição: ${resposta.status}`
+      );
+    }
+
+    return dados;
+  }
+
+  // MOCKS DAS OUTRAS TELAS
   const dados = dadosMock[baseUrl] ?? [];
 
   if (method === "GET") {
-    return Promise.resolve(dados);
+    return dados;
   }
 
   if (method === "PATCH") {
     if (baseUrl === "/api/v1/moradores/eu") {
-      return Promise.resolve({
+      return {
         ...dadosMock[baseUrl],
         ...(body || {}),
-      });
+      };
     }
 
-    return Promise.resolve(body ?? null);
+    return body ?? null;
   }
 
   if (method === "POST") {
-    return Promise.resolve({
+    return {
       id: Date.now(),
       ...(body || {}),
-    });
+    };
   }
 
-  return Promise.resolve(dados);
+  return dados;
 }
