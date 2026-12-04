@@ -7,7 +7,7 @@ function Login({ onLogin }) {
   // "credenciais" = etapa de usuário e senha
   const [etapa, setEtapa] = useState("perfil");
 
-  //const [carregando, setCarregando] = useState(false);
+  const [carregando, setCarregando] = useState(false);
   const [tipo, setTipo] = useState("");
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
@@ -26,19 +26,8 @@ function Login({ onLogin }) {
     setErro("");
   }
 
-  function entrar(evento) {
-  evento.preventDefault();
 
-  if (usuario.trim() === "" || senha.trim() === "") {
-    setErro("Preencha o e-mail e a senha para continuar.");
-    return;
-  }
-
-  setErro("");
-  onLogin(tipo);
-}
-
-  /*async function entrar(evento) {
+  async function entrar(evento) {
   evento.preventDefault();
 
   if (usuario.trim() === "" || senha.trim() === "") {
@@ -60,7 +49,7 @@ function Login({ onLogin }) {
   } finally {
     setCarregando(false);
   }
-}*/
+}
 
   const classeTema = tipo === "sindico"
     ? "login-page tema-sindico"
@@ -130,7 +119,7 @@ function Login({ onLogin }) {
               E-mail
 
               <input
-                type="text"
+                type="email"
                 value={usuario}
                 onChange={(e) => setUsuario(e.target.value)}
                 placeholder="Digite seu e-mail"
@@ -159,9 +148,9 @@ function Login({ onLogin }) {
             <button 
             type="submit" 
             className="entrar-button"
-            //disabled={carregando}  {carregando ? "Entrando..." : "Entrar"}
+            disabled={carregando}
             >
-              Entrar
+              {carregando ? "Entrando..." : "Entrar"}
             </button>
 
             <button
