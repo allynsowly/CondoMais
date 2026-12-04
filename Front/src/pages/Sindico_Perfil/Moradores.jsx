@@ -2,8 +2,7 @@ import Header from "../../components/Header";
 import Sidebar from "../../components/Sidebar";
 import "./Moradores.css";
 import NovoMoradorModal from "./NovoMoradorModal";
-import { useEffect, useState } from "react";
-import { listarMoradores } from "../../services/moradorService";
+import { useState } from "react";
 import NovaUnidadeModal from "./NovaUnidadeModal";
 
 
@@ -11,36 +10,13 @@ function Moradores({
   onSair,
   onNavigate,
   paginaAtual,
+  moradores,
   cadastrarMorador,
   cadastrarUnidade
 }) {
-  const [moradores, setMoradores] = useState([]);
-  const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(true);
 
   const [modalAberto, setModalAberto] = useState(false);
   const [modalAbertoUnidades, setModalAbertoUnidades] = useState(false);
-
-  useEffect(() => {
-    async function carregarMoradores() {
-      try {
-        setCarregando(true);
-        setErro("");
-
-        const dados = await listarMoradores();
-
-        console.log("Moradores recebidos da API:", dados);
-
-        setMoradores(Array.isArray(dados) ? dados : []);
-      } catch (error) {
-        setErro(error.message || "Não foi possível carregar os moradores.");
-      } finally {
-        setCarregando(false);
-      }
-    }
-
-    carregarMoradores();
-  }, []);
 
   return (
     <div className="moradores-page">
@@ -166,15 +142,6 @@ function Moradores({
                 <h2>👥 Lista de Moradores</h2>
               </div>
 
-              {carregando && (
-  <p>Carregando moradores...</p>
-)}
-
-{erro && (
-  <p className="error-message">
-    {erro}
-  </p>
-)}
 
 
               {/* FILTROS */}

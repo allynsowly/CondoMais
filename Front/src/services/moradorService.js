@@ -39,3 +39,11 @@ export function excluirMorador(id) {
     method: "DELETE",
   });
 }
+
+export function cadastrarMorador(dados) {
+  return request("/api/v1/auth/cadastro", {
+    method: "POST",
+    body: dados,
+    auth: false
+  });
+}

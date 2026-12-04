@@ -72,6 +72,7 @@ function normalizarUrl(url) {
   return basePath;
 }
 
+
 export async function request(url, options = {}) {
   const baseUrl = normalizarUrl(url);
 
@@ -89,8 +90,31 @@ export async function request(url, options = {}) {
     query.toString() ? `?${query.toString()}` : ""
   }`;
 
-  // LISTAGEM REAL DE MORADORES
-  if (baseUrl === "/api/v1/moradores" && method === "GET") {
+  // REQUISIÇÕES REAIS AO BACKEND
+  const rotasReais = [
+    {
+      path: "/api/v1/moradores",
+      method: "GET",
+    },
+    {
+      path: "/api/v1/auth/cadastro",
+      method: "POST",
+    },
+    {
+  path: "/api/v1/apartamentos",
+  method: "GET",
+},
+{
+  path: "/api/v1/apartamentos",
+  method: "POST",
+},
+  ];
+
+  const usarBackendReal = rotasReais.some(
+    (rota) => rota.path === baseUrl && rota.method === method
+  );
+
+  if (usarBackendReal) {
     const cabecalhos = { ...headers };
 
     if (auth) {
@@ -101,9 +125,14 @@ export async function request(url, options = {}) {
       }
     }
 
+    if (body !== undefined) {
+      cabecalhos["Content-Type"] = "application/json";
+    }
+
     const resposta = await fetch(`${API_URL}${urlCompleta}`, {
       method,
       headers: cabecalhos,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
     const texto = await resposta.text();
