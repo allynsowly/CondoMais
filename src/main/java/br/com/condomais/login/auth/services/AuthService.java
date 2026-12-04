@@ -65,6 +65,17 @@ public class AuthService {
     }
 
     public AuthResponseDTO login(LoginRequestDTO request) {
+        Morador moradorTeste = moradorService.acharPorEmail(request.getEmail())
+                .orElseThrow();
+
+        System.out.println("Usuário encontrado: " + moradorTeste.getEmail());
+
+        System.out.println("Senha BCrypt confere: " +
+                passwordEncoder.matches(
+                        request.getSenha(),
+                        moradorTeste.getSenha()
+                ));
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getSenha())
         );

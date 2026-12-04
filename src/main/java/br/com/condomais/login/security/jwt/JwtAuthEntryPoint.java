@@ -25,6 +25,8 @@ public class JwtAuthEntryPoint implements AuthenticationEntryPoint {
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
+        System.out.println("=== AUTENTICAÇÃO RECUSADA ===");
+        System.out.println("Requisição: " + request.getMethod() + " " + request.getRequestURI());
         
         ErrorResponseDto body = 
             new ErrorResponseDto(

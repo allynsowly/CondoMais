@@ -7,6 +7,7 @@ function Login({ onLogin }) {
   // "credenciais" = etapa de usuário e senha
   const [etapa, setEtapa] = useState("perfil");
 
+  const [carregando, setCarregando] = useState(false);
   const [tipo, setTipo] = useState("");
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
@@ -25,17 +26,30 @@ function Login({ onLogin }) {
     setErro("");
   }
 
-  function entrar(evento) {
-    evento.preventDefault();
 
-    if (usuario.trim() === "" || senha.trim() === "") {
-      setErro("Preencha o usuário e a senha para continuar.");
-      return;
-    }
+  async function entrar(evento) {
+  evento.preventDefault();
 
-    setErro("");
-    onLogin(tipo);
+  if (usuario.trim() === "" || senha.trim() === "") {
+    setErro("Preencha o e-mail e a senha para continuar.");
+    return;
   }
+
+  try {
+    setErro("");
+    setCarregando(true);
+
+    await onLogin({
+      tipo,
+      email: usuario.trim(),
+      senha,
+    });
+  } catch (erro) {
+    setErro(erro.message || "Não foi possível realizar o login.");
+  } finally {
+    setCarregando(false);
+  }
+}
 
   const classeTema = tipo === "sindico"
     ? "login-page tema-sindico"
@@ -102,14 +116,15 @@ function Login({ onLogin }) {
             </p>
 
             <label className="login-label">
-              Usuário
+              E-mail
 
               <input
-                type="text"
+                type="email"
                 value={usuario}
                 onChange={(e) => setUsuario(e.target.value)}
-                placeholder="Digite seu usuário"
+                placeholder="Digite seu e-mail"
                 autoFocus
+                required
               />
             </label>
 
@@ -130,8 +145,12 @@ function Login({ onLogin }) {
               </p>
             )}
 
-            <button type="submit" className="entrar-button">
-              Entrar
+            <button 
+            type="submit" 
+            className="entrar-button"
+            disabled={carregando}
+            >
+              {carregando ? "Entrando..." : "Entrar"}
             </button>
 
             <button

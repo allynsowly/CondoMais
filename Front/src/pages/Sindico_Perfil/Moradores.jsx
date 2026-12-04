@@ -3,110 +3,13 @@ import Sidebar from "../../components/Sidebar";
 import "./Moradores.css";
 import NovoMoradorModal from "./NovoMoradorModal";
 import { useState } from "react";
+import NovaUnidadeModal from "./NovaUnidadeModal";
 
 
-function cadastrarMorador(novoMorador) {
-
-  console.log("Novo morador:", novoMorador);
-
-}
-
-function Moradores({ onSair, onNavigate, paginaAtual }) {
+function Moradores({ onSair, onNavigate, paginaAtual,moradores , cadastrarMorador, cadastrarUnidade }) {
 
   const [modalAberto, setModalAberto] = useState(false);
-
-  const moradores = [
-    {
-      nome: "Ana Souza",
-      unidade: "Bloco A - 101",
-      cpf: "123.456.789-00",
-      email: "ana@email.com",
-      telefone: "(79) 99999-0001",
-      status: "Ativo",
-      avatar: "👩🏻"
-    },
-    {
-      nome: "Carlos Mendes",
-      unidade: "Bloco A - 102",
-      cpf: "987.654.321-00",
-      email: "carlos@email.com",
-      telefone: "(79) 99999-0002",
-      status: "Ativo",
-      avatar: "👨🏻"
-    },
-    {
-      nome: "Fernanda Lima",
-      unidade: "Bloco B - 201",
-      cpf: "456.789.123-00",
-      email: "fernanda@email.com",
-      telefone: "(79) 99999-0003",
-      status: "Ativo",
-      avatar: "👩🏻"
-    },
-    {
-      nome: "Roberto Alves",
-      unidade: "Bloco B - 202",
-      cpf: "321.654.987-00",
-      email: "roberto@email.com",
-      telefone: "(79) 99999-0004",
-      status: "Ativo",
-      avatar: "👨🏻"
-    },
-    {
-      nome: "Juliana Pereira",
-      unidade: "Bloco C - 301",
-      cpf: "654.987.321-00",
-      email: "juliana@email.com",
-      telefone: "(79) 99999-0005",
-      status: "Ativo",
-      avatar: "👩🏻"
-    },
-    {
-      nome: "Marcos Oliveira",
-      unidade: "Bloco C - 302",
-      cpf: "789.123.456-00",
-      email: "marcos@email.com",
-      telefone: "(79) 99999-0006",
-      status: "Ativo",
-      avatar: "👨🏻"
-    },
-    {
-      nome: "Beatriz Costa",
-      unidade: "Bloco D - 401",
-      cpf: "213.456.789-00",
-      email: "beatriz@email.com",
-      telefone: "(79) 99999-0007",
-      status: "Inativo",
-      avatar: "👩🏻"
-    },
-    {
-      nome: "Rafael Santos",
-      unidade: "Bloco D - 402",
-      cpf: "876.543.210-00",
-      email: "rafael@email.com",
-      telefone: "(79) 99999-0008",
-      status: "Ativo",
-      avatar: "👨🏻"
-    },
-    {
-      nome: "Camila Rocha",
-      unidade: "Bloco E - 501",
-      cpf: "135.792.468-00",
-      email: "camila@email.com",
-      telefone: "(79) 99999-0009",
-      status: "Ativo",
-      avatar: "👩🏻"
-    },
-    {
-      nome: "Lucas Ferreira",
-      unidade: "Bloco E - 502",
-      cpf: "246.801.357-00",
-      email: "lucas@email.com",
-      telefone: "(79) 99999-0010",
-      status: "Ativo",
-      avatar: "👨🏻"
-    }
-  ];
+  const [modalAbertoUnidades, setModalAbertoUnidades] = useState(false);
 
   return (
     <div className="moradores-page">
@@ -574,7 +477,8 @@ function Moradores({ onSair, onNavigate, paginaAtual }) {
                 </div>
 
 
-                <button className="quick-action primary-action">
+                <button className="quick-action primary-action"
+                onClick={() => setModalAberto(true)}>
 
                   <span>⊕</span>
 
@@ -583,7 +487,8 @@ function Moradores({ onSair, onNavigate, paginaAtual }) {
                 </button>
 
 
-                <button className="quick-action green-action">
+                <button className="quick-action green-action"
+                onClick={() => setModalAbertoUnidades(true)}>
 
                   <span>🏢</span>
 
@@ -616,6 +521,15 @@ function Moradores({ onSair, onNavigate, paginaAtual }) {
           onCadastrar={cadastrarMorador}
       />
     )}
+
+    {modalAbertoUnidades && (
+  <NovaUnidadeModal
+    onClose={() => setModalAbertoUnidades(false)}
+    onCadastrar={cadastrarUnidade}
+  />
+)}
+
+    
 
     </div>
   );
